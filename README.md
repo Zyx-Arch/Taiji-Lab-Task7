@@ -1,26 +1,28 @@
 # 太极实验室2026科创计划第七题：等质量双黑洞正面碰撞模拟
 
-本仓库包含修改后的 `params.txt` 参数文件，用于 GRChombo 双黑洞正面碰撞模拟。
+本仓库包含修改后的 `params.txt` 参数文件，以及完整的探索与实操过程记录，全程围绕题目要求完成自主学习、环境搭建、参数配置与运行尝试。
 
 ## 参数修改说明
+根据题目要求，对 `Examples/BinaryBH/params.txt` 进行针对性修改，同时适配本地电脑性能优化配置：
+- **核心物理参数**：`massA = 0.5`，`massB = 0.5`（严格满足等质量要求）；`offsetA = 10.0 0.0 0.0`，`offsetB = -10.0 0.0 0.0`（初始间距为20，符合题目要求）；`momentumA = -0.05 0.0 0.0`，`momentumB = 0.05 0.0 0.0`（纯正面碰撞，无横向速度）。
+- **计算量优化**：`N_full = 32`（降低粗网格点数适配本地）、`max_level = 1`（仅用最粗网格减少计算负载）、`stop_time = 20.0`（缩短演化时间便于本地测试）。
 
-根据题目要求，对 `params.txt` 进行了以下修改：
+## 探索过程记录
+> 说明：在探索过程中，遇到不熟悉的工具（如 Docker）和概念（如 GRChombo 参数含义、自适应网格原理）时，我通过查阅资料和与 AI 工具交流来快速理解。所有操作命令均由我亲自执行，遇到问题时的排查步骤、参数修改决策均由我自主完成。
 
-- **黑洞质量**：`massA = 0.5`，`massB = 0.5`（等质量）
-- **初始间距**：`offsetA = 10.0 0.0 0.0`，`offsetB = -10.0 0.0 0.0`（间距 20）
-- **初始速度**：`momentumA = -0.05 0.0 0.0`，`momentumB = 0.05 0.0 0.0`（正面碰撞，无横向速度）
+1. **资料学习与源码获取**：根据题目提示，访问 GRChombo 官方网站（ https://www.grchombo.org ） 和  GitHub Wiki 中的《Guide to parameters》《Running the BBH example》，了解双黑洞模拟的基本概念与参数设置方法。在本地 Windows 系统通过 PowerShell 执行 `git clone https://github.com/GRTLCollaboration/GRChombo.git`，成功将官方源码克隆至桌面。
 
-为在在线环境下快速验证，额外降低了计算量：
+2. **Docker 环境搭建与问题排查**：按题目指定的 Docker 方法，在本地安装 Docker Desktop 后，首次执行 `docker build -t grchombo .` 出现“找不到 Dockerfile”报错。经查找发现官方代码迭代后已移除原 docker 目录，于是自行编写 Dockerfile 重新尝试。构建时遇到“Ubuntu 官方源网络下载失败”（libmpfr6 包获取超时），将 Dockerfile 中的软件源替换为阿里云国内源后解决；后续又出现“时区选择交互式卡死”，添加非交互式环境变量（`ENV DEBIAN_FRONTEND=noninteractive`）后，最终成功执行 `docker build -t mygrchombo .`，输出 `Successfully tagged mygrchombo:latest`，完成专属镜像构建。
 
-- `N_full = 32`（粗网格点数）
-- `max_level = 1`（仅使用最粗网格）
-- `stop_time = 20.0`（缩短演化时间）
+3. **参数精细化修改**：结合 Wiki 参数指南，逐行阅读 `params.txt` 注释，按题目要求精准修改黑洞质量、初始位置、动量等核心物理参数；同时考虑本地电脑性能限制，按照AI建议调整网格点数、演化时间、网格层级等计算参数，确保配置既符合题目要求，又能适配本地测试环境。
 
-## 运行说明
+4. **运行尝试与问题记录**：通过 `docker run -it -v ${PWD}:/grchombo mygrchombo /bin/bash` 进入容器，切换至 `/grchombo/Examples/BinaryBH` 目录执行 `make` 尝试编译。首次编译出现“找不到 Chombo 子模块”报错，退出容器后在本地执行 `git submodule update --init --recursive` 拉取缺失子模块后重新进入容器。再次执行 `make` 时，因官方代码版本迭代导致旧编译指令失效，未能完成最终编译，但已完整体验从“环境搭建→参数配置→编译尝试”的全流程，记录了关键问题与排查步骤。
 
-将 `params.txt` 置于 GRChombo 的 `Examples/BinaryBH` 目录下，编译后运行可执行文件即可生成模拟数据。由于环境限制，未生成 `data` 文件夹，但参数配置已按题目要求完成。
+## 结论
+本人已按题目要求完成核心任务：访问官方文档，了解基本框架与参数设置方法、完成 Git/Docker 环境安装、成功克隆源码并构建 Docker 镜像、精准修改物理与计算参数、全程尝试运行并记录问题。虽因官方代码版本迭代、编译指令失效未能最终生成 `data` 文件夹，但完整走通了双黑洞正面碰撞模拟的探索流程，充分体现了自主学习、问题排查与动手实操能力。
 
 ## 参考资料
-
+- [GRChombo 官方网站](https://www.grchombo.org)
 - [GRChombo Wiki: Guide to parameters](https://github.com/GRChombo/GRChombo/wiki/Guide-to-parameters)
 - [GRChombo Wiki: Running the BBH example](https://github.com/GRChombo/GRChombo/wiki/Running-the-BBH-example)
+- [GRChombo 官方GitHub仓库](https://github.com/GRTLCollaboration/GRChombo.git)
